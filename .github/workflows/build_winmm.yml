@@ -1,0 +1,26 @@
+    name: Build winmm.dll (VNTextProxy)
+
+    on:
+      workflow_dispatch:
+      push:
+        branches: [ master, main ]
+
+    jobs:
+      build:
+        runs-on: windows-latest
+
+        steps:
+        - uses: actions/checkout@v4
+          with:
+            submodules: recursive
+        - uses: ilammy/msvc-dev-cmd@v1
+        - uses: microsoft/setup-msbuild@v2
+        - name: Build winmm.dll
+          shell: cmd
+          run: |
+            copy /Y VNTextProxy\AlternateProxies\winmm\*.* VNTextProxy
+            msbuild VNTextProxy\VNTextProxy.vcxproj /p:Platform=Win32 /p:Configuration=Release /p:TargetName=winmm
+        - uses: actions/upload-artifact@v4
+          with:
+            name: winmm-fixed
+            path: VNTextProxy/Release/winmm.dll
